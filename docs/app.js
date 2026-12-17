@@ -206,7 +206,7 @@ function loadFailed(error, silent = false) {
   }
   if (silent) return;
   fresh = false;
-  $("notice").textContent = "Не удалось обновить зал. Повторите попытку.";
+  $("notice").textContent = "Не удалось обновить зал. Попробуем снова автоматически.";
 }
 
 async function refresh() {
@@ -275,7 +275,6 @@ async function mutate(action) {
 $("table-picker").addEventListener("change", (event) => selectTable(event.target.value));
 $("seat-picker").addEventListener("change", (event) => selectTable(selected, false, Number(event.target.value)));
 $("comment").addEventListener("input", (event) => drafts.set(draftKey(selected, selectedSeat), event.target.value));
-$("refresh").addEventListener("click", refresh);
 $("zoom").addEventListener("click", () => {
   const enlarged = $("map").classList.toggle("enlarged");
   $("zoom").textContent = enlarged ? "Уместить" : "Увеличить";

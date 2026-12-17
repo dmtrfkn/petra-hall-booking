@@ -14,6 +14,7 @@ const tables = [
   ["12.2", 17.5, 78.6, "diagonal", ["n", "s"]],
   ["12.3", 10, 78, "diagonal", ["n", "s"]],
   ...Array.from({ length: 7 }, (_, index) => [String(30 + index), 79, 8 + index * 4.1, "bar-seat", ["w"]]),
+  ...Array.from({ length: 7 }, (_, index) => [String(37 + index), 90, 8 + index * 4.1, "bar-seat", ["e"]]),
 ].map(([id, x, y, shape = "", chairs = ["n"], bench = shape ? "" : "s"]) => (
   { id, x, y, shape, chairs, bench }
 ));
@@ -23,8 +24,8 @@ const chairPlural = new Intl.PluralRules("ru");
 function describeSeats(table) {
   const count = table.chairs.length;
   const noun = { one: "стул", few: "стула", many: "стульев", other: "стула" }[chairPlural.select(count)];
-  if (table.bench === "curve") return "Диван";
-  return `${count} ${noun}${table.bench ? " и лавка" : ""}`;
+  if (table.bench === "curve") return "Диван · 2 места";
+  return `${count} ${noun}${table.bench ? " и диван" : ""}`;
 }
 
 const $ = (id) => document.getElementById(id);

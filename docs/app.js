@@ -62,6 +62,7 @@ let selected = "";
 let selectedSeat = 0;
 let fresh = false;
 let busy = false;
+let backgroundRequest;
 
 for (const { id, x, y, shape } of tables) {
   const button = document.createElement("button");
@@ -168,19 +169,27 @@ function render() {
   for (const id of ["refresh", "logout"]) $(id).disabled = busy;
 }
 
-async function loadBookings() {
-  const rows = await api.list();
+function updateBookings(rows) {
   const byTable = new Map();
   for (const row of rows) {
     if (!tableById.has(row.table_id)) continue;
     if (!byTable.has(row.table_id)) byTable.set(row.table_id, new Map());
     byTable.get(row.table_id).set(row.seat_no ?? 0, row);
   }
+  const changed = !fresh || byTable.size !== bookings.size || [...byTable].some(([id, seats]) => {
+    const previous = bookings.get(id);
+    return previous?.size !== seats.size || [...seats].some(([seat, row]) => {
+      const old = previous.get(seat);
+      return old?.id !== row.id || old?.comment !== row.comment;
+    });
+  });
   bookings = byTable;
   fresh = true;
+  return changed;
 }
 
 function returnToLogin(message = "") {
+  backgroundRequest = undefined;
   api = undefined;
   bookings.clear();
   drafts.clear();
@@ -194,27 +203,45 @@ function returnToLogin(message = "") {
   $("notice").textContent = "";
 }
 
-function loadFailed(error) {
+function loadFailed(error, silent = false) {
   if (error.status === 401 || error.status === 403 || error.code === "42501") {
     returnToLogin("Эта ссылка больше не даёт доступ к залу. Откройте актуальную рабочую ссылку.");
     return;
   }
+  if (silent) return;
   fresh = false;
   $("notice").textContent = "Не удалось обновить зал. Повторите попытку.";
 }
 
 async function refresh() {
   if (!api || busy) return;
+  backgroundRequest = undefined;
   busy = true;
   render();
   try {
-    await loadBookings();
+    updateBookings(await api.list());
     if ($("notice").textContent.startsWith("Не удалось обновить зал.")) $("notice").textContent = "";
   } catch (error) {
     loadFailed(error);
   } finally {
     busy = false;
     if (api) render();
+  }
+}
+
+async function refreshInBackground() {
+  if (api !== live || busy || backgroundRequest || document.visibilityState !== "visible") return;
+  const request = live.list();
+  backgroundRequest = request;
+  try {
+    const rows = await request;
+    if (backgroundRequest !== request) return;
+    if ($("notice").textContent.startsWith("Не удалось обновить зал.")) $("notice").textContent = "";
+    if (updateBookings(rows)) render();
+  } catch (error) {
+    if (backgroundRequest === request) loadFailed(error, true);
+  } finally {
+    if (backgroundRequest === request) backgroundRequest = undefined;
   }
 }
 
@@ -229,6 +256,7 @@ async function openWorkspace(backend) {
 
 async function mutate(action) {
   if (!api || busy || !fresh) return;
+  backgroundRequest = undefined;
   busy = true;
   $("notice").textContent = "";
   render();
@@ -236,11 +264,11 @@ async function mutate(action) {
     $("notice").textContent = await action();
   } catch (error) {
     $("notice").textContent = error.status === 409
-      ? "Это место уже забронировали."
+      ? "Это место уже забронировали. Выберите другое."
       : "Операцию не удалось подтвердить. Проверяем состояние стола.";
   }
   try {
-    await loadBookings();
+    updateBookings(await api.list());
   } catch (error) {
     loadFailed(error);
   } finally {
@@ -291,10 +319,6 @@ if (configured && hasLink) {
   $("demo").addEventListener("click", () => openWorkspace(createDemo()));
 }
 
-setInterval(() => {
-  if (api === live && document.visibilityState === "visible") refresh();
-}, 5000);
-document.addEventListener("visibilitychange", () => {
-  if (api === live && document.visibilityState === "visible") refresh();
-});
+setInterval(refreshInBackground, 5000);
+document.addEventListener("visibilitychange", refreshInBackground);
 window.addEventListener("hashchange", () => location.reload());

@@ -12,8 +12,8 @@ const tables = [
   ["12.1", 25, 76.3, "diagonal", ["n", "s"]],
   ["12.2", 17.5, 75.6, "diagonal", ["n", "s"]],
   ["12.3", 10, 75, "diagonal", ["n", "s"]],
-  ...Array.from({ length: 7 }, (_, index) => [String(30 + index), 79, 6 + index * 4.1, "bar-seat", ["w"]]),
-  ...Array.from({ length: 8 }, (_, index) => [String(37 + index), 90, 6 + index * 4.1, "bar-seat", ["e"]]),
+  ...Array.from({ length: 7 }, (_, index) => [String(30 + index), 79, 5.5 + index * 4, "bar-seat", ["w"]]),
+  ...Array.from({ length: 8 }, (_, index) => [String(37 + index), 90, 5.5 + index * 4, "bar-seat", ["e"]]),
 ].map(([id, x, y, shape = "", chairs = ["n"], bench = shape ? "" : "s"]) => (
   { id, x, y, shape, chairs, bench }
 ));

@@ -117,7 +117,20 @@ textarea { resize: vertical; }
 .map[data-unknown="true"] .table { background: #eadcdb; border-color: #bca9a8; }
 .table[aria-pressed="true"] { outline: 2px solid #91263d; outline-offset: 2px; z-index: 1; }
 .details { align-self: start; padding: 18px; }
-.details select { margin: 6px 0 16px; }
+.table-picker-wrap { position: relative; margin: 6px 0 16px; }
+.table-picker-wrap select { appearance: none; padding-inline-end: 40px; }
+.table-picker-wrap::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 17px;
+  inset-block-start: 50%;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
 #selection form, #reservation, #notice:not(:empty) { margin-top: 16px; }
 #saved-comment { white-space: pre-wrap; overflow-wrap: anywhere; }
 #notice { color: #733146; }

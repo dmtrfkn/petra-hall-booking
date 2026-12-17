@@ -36,12 +36,11 @@ function placesFor({ shape, chairs, bench }) {
 const placesByTable = new Map(tables.map((table) => [table.id, placesFor(table)]));
 
 const $ = (id) => document.getElementById(id);
-const systemTheme = matchMedia("(prefers-color-scheme: dark)");
 const themeKey = "petra-color-theme";
 let theme = localStorage.getItem(themeKey);
 
 function renderTheme() {
-  const dark = theme ? theme === "dark" : systemTheme.matches;
+  const dark = theme !== "light";
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   $("theme").textContent = dark ? "Светлая тема" : "Тёмная тема";
 }
@@ -51,7 +50,6 @@ $("theme").addEventListener("click", () => {
   localStorage.setItem(themeKey, theme);
   renderTheme();
 });
-systemTheme.addEventListener("change", renderTheme);
 renderTheme();
 
 const buttons = new Map();

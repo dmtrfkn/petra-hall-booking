@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   font: 16px/1.5 "Nunito", sans-serif;
   color: #281b1e;
   background: #f8f3f1;
@@ -124,3 +125,32 @@ textarea { resize: vertical; }
   .layout { grid-template-columns: minmax(0, 1fr); }
   .details { grid-row: 1; }
 }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  color: #f7e9e9;
+  background: #191416;
+  --surface: #231b1e;
+  --edge: #49353c;
+  --muted: #ccb4ba;
+  --accent: #ff9aab;
+  --booked: #ef788f;
+}
+[data-theme="dark"] .brand-mark::after { background: #231b1e; }
+[data-theme="dark"] :focus-visible { outline-color: #ffb1be; }
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea { background: #1d1719; border-color: #785960; }
+[data-theme="dark"] .secondary { background: #302329; border-color: #785960; }
+[data-theme="dark"] .primary { color: #321018; }
+[data-theme="dark"] .danger { color: #ffc0ca; background: #44242e; border-color: #8f5361; }
+[data-theme="dark"] .floor { background: #795b63; }
+[data-theme="dark"] .floor.inner { background: #382a30; }
+[data-theme="dark"] .fixture { background: #271d22; }
+[data-theme="dark"] .lounge { background: transparent; border-color: #271d22; }
+[data-theme="dark"] .table { color: #f6e5e9; background: #4a383f; border-color: #a1838c; }
+[data-theme="dark"] .table[data-booked="true"] { color: #fff3f5; background: #a53751; border-color: #ef788f; }
+[data-theme="dark"] .map[data-unknown="true"] .table { color: #d3bfc5; background: #3e3338; border-color: #765e66; }
+[data-theme="dark"] .table[aria-pressed="true"] { outline-color: #ffb1be; }
+[data-theme="dark"] .free-dot { background: #4a383f; border-color: #a1838c; }
+[data-theme="dark"] #notice { color: #ffc0ca; }

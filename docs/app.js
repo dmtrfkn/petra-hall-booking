@@ -12,6 +12,24 @@ const tables = [
 ];
 
 const $ = (id) => document.getElementById(id);
+const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+const themeKey = "petra-color-theme";
+let theme = localStorage.getItem(themeKey);
+
+function renderTheme() {
+  const dark = theme ? theme === "dark" : systemTheme.matches;
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  $("theme").setAttribute("aria-pressed", String(dark));
+}
+
+$("theme").addEventListener("click", () => {
+  theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  localStorage.setItem(themeKey, theme);
+  renderTheme();
+});
+systemTheme.addEventListener("change", renderTheme);
+renderTheme();
+
 const buttons = new Map();
 const drafts = new Map();
 let api;

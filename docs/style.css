@@ -87,7 +87,7 @@ textarea { resize: vertical; }
 }
 .floor.inner { inset: 5px; background: #f0e2df; }
 .fixture { position: absolute; background: #d2baba; border-radius: 3px; }
-.bar { left: 82%; top: 4%; width: 4%; height: 33%; }
+.bar { left: 82%; top: 4%; width: 4%; height: 29%; }
 .wall { left: 24%; top: 54%; width: 18%; height: 5%; }
 .column { left: 69%; top: 68%; width: 3%; height: 9%; }
 .lounge { left: 46%; top: 68%; width: 16%; height: 9%; border-radius: 50% 50% 4px 4px; background: transparent; border-top: 7px solid #d2baba; }
@@ -108,7 +108,7 @@ textarea { resize: vertical; }
   font-size: .8rem;
   touch-action: manipulation;
 }
-.table.bar-seat { width: 6%; min-height: 0; height: 3.8%; aspect-ratio: auto; }
+.table.bar-seat { width: 6%; min-height: 0; height: 3.4%; aspect-ratio: auto; }
 .table.round { border-radius: 50%; }
 .table.diagonal { width: 7%; }
 .table.compact { width: 6.2%; }

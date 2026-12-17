@@ -27,10 +27,10 @@ button:disabled { cursor: default; opacity: .48; }
 }
 .brand, .top-actions, .legend, .legend span, .page-heading { display: flex; align-items: center; gap: 12px; }
 .brand { font-weight: 650; }
-.brand-mark { width: 36px; height: 36px; background: var(--accent); clip-path: polygon(17% 83%, 28% 62%, 46% 54%, 52% 43%, 42% 40%, 23% 51%, 10% 42%, 23% 23%, 30% 20%, 31% 5%, 44% 15%, 61% 11%, 76% 21%, 88% 40%, 86% 60%, 73% 80%, 82% 83%, 82% 95%, 17% 95%); position: relative; }
-.brand-mark::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: #fffaf8; position: absolute; top: 29%; left: 39%; }
-.brand-name { font-size: 1.28rem; font-weight: 900; color: var(--accent); }
-.brand-name span { display: block; font-size: .75rem; font-weight: 650; color: var(--muted); }
+.top { background: #2a0808; color: #d8edf4; }
+.brand-mark { width: 56px; height: auto; display: block; }
+.brand-name { font-size: 1.28rem; font-weight: 900; color: #8bc4d9; }
+.brand-name span { display: block; font-size: .75rem; font-weight: 650; color: #d8edf4; }
 #connection { color: var(--muted); font-size: .85rem; }
 main { max-width: 1280px; margin: auto; padding: 24px clamp(12px, 4vw, 44px) 44px; }
 h1, h2, h3, p { margin: 0; }
@@ -141,7 +141,6 @@ textarea { resize: vertical; }
   --muted: #ccb4ba;
   --accent: #ff9aab;
 }
-[data-theme="dark"] .brand-mark::after { background: #231b1e; }
 [data-theme="dark"] :focus-visible { outline-color: #ffb1be; }
 [data-theme="dark"] input,
 [data-theme="dark"] select,
@@ -234,7 +233,7 @@ textarea { resize: vertical; }
 @media (max-width: 600px) {
   .top { min-height: 54px; }
   .brand { gap: 7px; }
-  .brand-mark { width: 29px; height: 29px; }
+  .brand-mark { width: 42px; }
   .brand-name { font-size: 1.08rem; }
   .brand-name span { font-size: .69rem; }
   .top-actions { gap: 7px; }
@@ -246,3 +245,7 @@ textarea { resize: vertical; }
   .table { border-radius: 4px; }
   .table.round { border-radius: 50%; }
 }
+
+.seat-e { left: 100%; top: 50%; width: 24%; height: 43%; translate: 0 -50%; }
+.top .secondary { color: #d8edf4; border-color: #9c777d; background: #42171a; }
+.top #connection { color: #d8edf4; }

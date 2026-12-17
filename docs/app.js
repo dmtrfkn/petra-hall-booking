@@ -1,16 +1,31 @@
 import { configured, createDemo, hasLink, live } from "./backend.js";
 
+const fourCorners = ["nw", "ne", "sw", "se"];
 const tables = [
-  ["1", 90, 37, "round"], ["2", 90, 46, "round"],
-  ["3", 90, 57], ["3.1", 90, 65], ["4", 90, 73],
-  ["4.1", 90, 81], ["5", 90, 90, "round"],
+  ["1", 90, 37, "round", fourCorners], ["2", 90, 46, "round", fourCorners],
+  ["3", 90, 57, "", ["w"], "e"], ["3.1", 90, 65, "", ["w"], "e"],
+  ["4", 90, 73, "", ["w"], "e"], ["4.1", 90, 81, "", ["w"], "e"],
+  ["5", 90, 90, "round", [], "curve"],
   ["6", 82, 90], ["6.1", 74, 90], ["7", 66, 90], ["8", 58, 90],
   ["9", 50, 90], ["10", 42, 90], ["10.1", 34, 90],
-  ["11", 55, 74, "round"],
-  ["12", 32.5, 82, "diagonal"], ["12.1", 25, 81.3, "diagonal"],
-  ["12.2", 17.5, 80.6, "diagonal"], ["12.3", 10, 80, "diagonal"],
-  ...Array.from({ length: 7 }, (_, index) => [String(30 + index), 79, 8 + index * 4.1, "bar-seat"]),
-];
+  ["11", 55, 74, "round", ["nw", "ne"]],
+  ["12", 32.5, 80, "diagonal", ["n", "s"]],
+  ["12.1", 25, 79.3, "diagonal", ["n", "s"]],
+  ["12.2", 17.5, 78.6, "diagonal", ["n", "s"]],
+  ["12.3", 10, 78, "diagonal", ["n", "s"]],
+  ...Array.from({ length: 7 }, (_, index) => [String(30 + index), 79, 8 + index * 4.1, "bar-seat", ["w"]]),
+].map(([id, x, y, shape = "", chairs = ["n"], bench = shape ? "" : "s"]) => (
+  { id, x, y, shape, chairs, bench }
+));
+const tableById = new Map(tables.map((table) => [table.id, table]));
+const chairPlural = new Intl.PluralRules("ru");
+
+function describeSeats(table) {
+  const count = table.chairs.length;
+  const noun = { one: "стул", few: "стула", many: "стульев", other: "стула" }[chairPlural.select(count)];
+  if (table.bench === "curve") return "Диван";
+  return `${count} ${noun}${table.bench ? " и лавка" : ""}`;
+}
 
 const $ = (id) => document.getElementById(id);
 const systemTheme = matchMedia("(prefers-color-scheme: dark)");
@@ -20,7 +35,7 @@ let theme = localStorage.getItem(themeKey);
 function renderTheme() {
   const dark = theme ? theme === "dark" : systemTheme.matches;
   document.documentElement.dataset.theme = dark ? "dark" : "light";
-  $("theme").setAttribute("aria-pressed", String(dark));
+  $("theme").textContent = dark ? "Светлая тема" : "Тёмная тема";
 }
 
 $("theme").addEventListener("click", () => {
@@ -39,13 +54,28 @@ let selected = "";
 let fresh = false;
 let busy = false;
 
-for (const [id, x, y, shape] of tables) {
+for (const { id, x, y, shape, chairs, bench } of tables) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = ["table", shape].filter(Boolean).join(" ");
   button.style.left = `${x}%`;
   button.style.top = `${y}%`;
-  button.textContent = id;
+  for (const direction of chairs) {
+    const seat = document.createElement("span");
+    seat.className = `seat seat-${direction}`;
+    seat.setAttribute("aria-hidden", "true");
+    button.append(seat);
+  }
+  if (bench) {
+    const row = document.createElement("span");
+    row.className = `bench bench-${bench}`;
+    row.setAttribute("aria-hidden", "true");
+    button.append(row);
+  }
+  const number = document.createElement("span");
+  number.className = "table-number";
+  number.textContent = id;
+  button.append(number);
   button.addEventListener("click", () => selectTable(id, true));
   $("map").append(button);
   buttons.set(id, button);
@@ -57,8 +87,9 @@ function selectTable(id, fromMap = false) {
   $("notice").textContent = "";
   $("comment").value = drafts.get(id) ?? "";
   render();
-  if (fromMap && matchMedia("(max-width: 800px)").matches) {
-    $("table-picker").focus();
+  if (fromMap && matchMedia("(max-width: 880px)").matches) {
+    $("table-picker").focus({ preventScroll: true });
+    $("table-picker").scrollIntoView({ block: "center" });
   }
 }
 
@@ -71,13 +102,14 @@ function render() {
   for (const [id, button] of buttons) {
     const booked = bookings.has(id);
     button.dataset.booked = String(booked);
-    button.setAttribute("aria-label", `Стол ${id}${fresh ? booked ? ", забронирован" : ", свободен" : ""}`);
+    button.setAttribute("aria-label", `Стол ${id}, ${describeSeats(tableById.get(id))}${fresh ? booked ? ", забронирован" : ", свободен" : ""}`);
     button.setAttribute("aria-pressed", String(selected === id));
   }
 
   $("selection").hidden = !selected;
   $("placeholder").hidden = Boolean(selected);
   $("table-heading").textContent = `Стол ${selected}`;
+  $("table-seats").textContent = selected ? describeSeats(tableById.get(selected)) : "";
   $("table-state").textContent = fresh ? booking ? "Забронирован" : "Свободен" : "Статус уточняется";
   $("book-form").hidden = Boolean(booking) || !fresh;
   $("reservation").hidden = !booking;
@@ -166,6 +198,11 @@ async function mutate(action) {
 $("table-picker").addEventListener("change", (event) => selectTable(event.target.value));
 $("comment").addEventListener("input", (event) => drafts.set(selected, event.target.value));
 $("refresh").addEventListener("click", refresh);
+$("zoom").addEventListener("click", () => {
+  const enlarged = $("map").classList.toggle("enlarged");
+  $("zoom").textContent = enlarged ? "Уместить" : "Увеличить";
+  if (!enlarged) $("map-scroll").scrollLeft = 0;
+});
 $("book-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const id = selected;

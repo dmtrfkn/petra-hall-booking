@@ -16,7 +16,7 @@
     <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">Петра <span>Бронирование зала</span></span></div>
     <div class="top-actions">
       <span id="connection" role="status"></span>
-      <button id="theme" class="secondary" type="button" aria-pressed="false">Тёмная тема</button>
+      <button id="theme" class="secondary" type="button">Тёмная тема</button>
       <button id="logout" class="secondary" hidden>Выйти</button>
     </div>
   </header>
@@ -38,8 +38,9 @@
           <div class="legend" id="legend">
             <span><i class="free-dot"></i> Свободно <strong id="free-count">—</strong></span>
             <span><i class="busy-dot"></i> Забронировано <strong id="booked-count">—</strong></span>
+            <button type="button" id="zoom" class="secondary">Увеличить</button>
           </div>
-          <div class="map-scroll" tabindex="0" aria-label="Прокручиваемая схема">
+          <div class="map-scroll" id="map-scroll" tabindex="0" aria-label="Прокручиваемая схема">
             <div class="map" id="map" data-unknown="true">
               <div class="floor"></div>
               <div class="floor inner"></div>
@@ -59,6 +60,7 @@
           <div id="selection" hidden>
             <h2 id="table-heading"></h2>
             <p id="table-state" class="muted"></p>
+            <p id="table-seats" class="muted"></p>
             <form id="book-form" hidden>
               <label for="comment">Комментарий <span class="muted">· необязательно</span></label>
               <textarea id="comment" maxlength="500" rows="4" placeholder="Например, гости придут к 19:00"></textarea>

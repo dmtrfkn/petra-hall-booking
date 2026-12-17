@@ -21,7 +21,11 @@ async function rpc(name, payload = {}) {
 
 export const live = {
   list() { return rpc("hall_link_list"); },
-  book(tableId, comment) { return rpc("hall_link_book", { target_table: tableId, note: comment }); },
+  book(tableId, seatNo, comment) {
+    const payload = { target_table: tableId, note: comment };
+    if (seatNo === 0) return rpc("hall_link_book", payload);
+    return rpc("hall_link_book_seat", { ...payload, target_seat: seatNo });
+  },
   cancel(tableId, bookingId) { return rpc("hall_link_cancel", { target_table: tableId, booking_id: bookingId }); },
 };
 
@@ -29,12 +33,15 @@ export function createDemo() {
   const rows = new Map();
   return {
     async list() { return [...rows.values()]; },
-    async book(tableId, comment) {
-      if (rows.has(tableId)) throw Object.assign(new Error(), { status: 409 });
-      rows.set(tableId, { table_id: tableId, id: crypto.randomUUID(), comment });
+    async book(tableId, seatNo, comment) {
+      if ([...rows.values()].some((row) => row.table_id === tableId && row.seat_no === seatNo)) {
+        throw Object.assign(new Error(), { status: 409 });
+      }
+      const id = crypto.randomUUID();
+      rows.set(id, { table_id: tableId, seat_no: seatNo, id, comment });
     },
     async cancel(tableId, bookingId) {
-      return rows.get(tableId)?.id === bookingId && rows.delete(tableId);
+      return rows.get(bookingId)?.table_id === tableId && rows.delete(bookingId);
     },
   };
 }

@@ -1,4 +1,4 @@
-import { configured, createDemo, hasLink, live } from "./backend.js";
+import { configured, createDemo, hasLink, live } from "./backend.js?v=seats";
 
 const fourCorners = ["nw", "ne", "sw", "se"];
 const tables = [
@@ -8,24 +8,32 @@ const tables = [
   ["5", 90, 90, "round", [], "curve"],
   ["6", 82, 90], ["6.1", 74, 90], ["7", 66, 90], ["8", 58, 90],
   ["9", 50, 90], ["10", 42, 90], ["10.1", 34, 90],
-  ["12", 32.5, 80, "diagonal", ["n", "s"]],
-  ["12.1", 25, 79.3, "diagonal", ["n", "s"]],
-  ["12.2", 17.5, 78.6, "diagonal", ["n", "s"]],
-  ["12.3", 10, 78, "diagonal", ["n", "s"]],
-  ...Array.from({ length: 7 }, (_, index) => [String(30 + index), 79, 8 + index * 4.1, "bar-seat", ["w"]]),
-  ...Array.from({ length: 7 }, (_, index) => [String(37 + index), 90, 8 + index * 4.1, "bar-seat", ["e"]]),
+  ["12", 32.5, 77, "diagonal", ["n", "s"]],
+  ["12.1", 25, 76.3, "diagonal", ["n", "s"]],
+  ["12.2", 17.5, 75.6, "diagonal", ["n", "s"]],
+  ["12.3", 10, 75, "diagonal", ["n", "s"]],
+  ...Array.from({ length: 7 }, (_, index) => [String(30 + index), 79, 6 + index * 4.1, "bar-seat", ["w"]]),
+  ...Array.from({ length: 8 }, (_, index) => [String(37 + index), 90, 6 + index * 4.1, "bar-seat", ["e"]]),
 ].map(([id, x, y, shape = "", chairs = ["n"], bench = shape ? "" : "s"]) => (
   { id, x, y, shape, chairs, bench }
 ));
 const tableById = new Map(tables.map((table) => [table.id, table]));
-const chairPlural = new Intl.PluralRules("ru");
-
-function describeSeats(table) {
-  const count = table.chairs.length;
-  const noun = { one: "стул", few: "стула", many: "стульев", other: "стула" }[chairPlural.select(count)];
-  if (table.bench === "curve") return "Диван · 2 места";
-  return `${count} ${noun}${table.bench ? " и диван" : ""}`;
+function placesFor({ shape, chairs, bench }) {
+  if (shape === "bar-seat") return [{ no: 0, label: "Место у бара", marker: `seat seat-${chairs[0]}` }];
+  if (bench === "curve") return [
+    { no: 1, label: "Диван 1", marker: "bench bench-curve bench-curve-first" },
+    { no: 2, label: "Диван 2", marker: "bench bench-curve bench-curve-second" },
+  ];
+  const places = chairs.map((direction, index) => ({
+    no: index + 1,
+    label: chairs.length === 1 ? "Стул" : `Стул ${index + 1}`,
+    marker: `seat seat-${direction}`,
+  }));
+  if (bench) places.push({ no: places.length + 1, label: "Диван", marker: `bench bench-${bench}` });
+  return places;
 }
+
+const placesByTable = new Map(tables.map((table) => [table.id, placesFor(table)]));
 
 const $ = (id) => document.getElementById(id);
 const systemTheme = matchMedia("(prefers-color-scheme: dark)");
@@ -51,66 +59,106 @@ const drafts = new Map();
 let api;
 let bookings = new Map();
 let selected = "";
+let selectedSeat = 0;
 let fresh = false;
 let busy = false;
 
-for (const { id, x, y, shape, chairs, bench } of tables) {
+for (const { id, x, y, shape } of tables) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = ["table", shape].filter(Boolean).join(" ");
   button.style.left = `${x}%`;
   button.style.top = `${y}%`;
-  for (const direction of chairs) {
-    const seat = document.createElement("span");
-    seat.className = `seat seat-${direction}`;
-    seat.setAttribute("aria-hidden", "true");
-    button.append(seat);
-  }
-  if (bench) {
-    const row = document.createElement("span");
-    row.className = `bench bench-${bench}`;
-    row.setAttribute("aria-hidden", "true");
-    button.append(row);
+  for (const place of placesByTable.get(id)) {
+    const marker = document.createElement("span");
+    marker.className = place.marker;
+    marker.dataset.seat = String(place.no);
+    marker.setAttribute("aria-hidden", "true");
+    button.append(marker);
   }
   const number = document.createElement("span");
   number.className = "table-number";
   number.textContent = id;
   button.append(number);
-  button.addEventListener("click", () => selectTable(id, true));
+  button.addEventListener("click", (event) => {
+    const marker = event.target.closest("[data-seat]");
+    selectTable(id, true, marker ? Number(marker.dataset.seat) : undefined);
+  });
   $("map").append(button);
   buttons.set(id, button);
   $("table-picker").add(new Option(`Стол ${id}`, id));
 }
 
-function selectTable(id, fromMap = false) {
+function bookingFor(id, seat) {
+  const rows = bookings.get(id);
+  return rows?.get(0) ?? rows?.get(seat);
+}
+
+function draftKey(id, seat) {
+  return `${id}:${seat}`;
+}
+
+function selectTable(id, fromMap = false, seat = placesByTable.get(id)?.[0].no ?? 0) {
   selected = id;
+  selectedSeat = seat;
   $("notice").textContent = "";
-  $("comment").value = drafts.get(id) ?? "";
+  $("comment").value = drafts.get(draftKey(id, seat)) ?? "";
   render();
   if (fromMap && matchMedia("(max-width: 880px)").matches) {
-    $("table-picker").focus({ preventScroll: true });
-    $("table-picker").scrollIntoView({ block: "center" });
+    const picker = placesByTable.get(id).length > 1 ? $("seat-picker") : $("table-picker");
+    picker.focus({ preventScroll: true });
+    picker.scrollIntoView({ block: "center" });
   }
 }
 
 function render() {
-  const booking = bookings.get(selected);
+  const booking = bookingFor(selected, selectedSeat);
   $("table-picker").value = selected;
   $("map").dataset.unknown = String(!fresh && !bookings.size);
-  $("free-count").textContent = fresh ? tables.length - bookings.size : "—";
-  $("booked-count").textContent = fresh ? bookings.size : "—";
+  let free = 0;
+  let partial = 0;
+  let full = 0;
   for (const [id, button] of buttons) {
-    const booked = bookings.has(id);
-    button.dataset.booked = String(booked);
-    button.setAttribute("aria-label", `Стол ${id}, ${describeSeats(tableById.get(id))}${fresh ? booked ? ", забронирован" : ", свободен" : ""}`);
+    const places = placesByTable.get(id);
+    let used = 0;
+    for (const marker of button.querySelectorAll("[data-seat]")) {
+      const occupied = Boolean(bookingFor(id, Number(marker.dataset.seat)));
+      marker.dataset.occupied = String(occupied);
+      if (occupied) used++;
+    }
+    const status = used === places.length ? "Забронирован" : used ? "Частично занят" : "Свободен";
+    if (used === places.length) full++;
+    else if (used) partial++;
+    else free++;
+    button.dataset.booked = String(used === places.length);
+    button.dataset.partial = String(used > 0 && used < places.length);
+    button.style.setProperty("--occupied-share", `${used / places.length * 100}%`);
+    button.setAttribute("aria-label", `Стол ${id}${fresh ? `, ${status.toLowerCase()}` : ""}`);
     button.setAttribute("aria-pressed", String(selected === id));
   }
+  $("free-count").textContent = fresh ? free : "—";
+  $("partial-count").textContent = fresh ? partial : "—";
+  $("booked-count").textContent = fresh ? full : "—";
 
+  const places = placesByTable.get(selected) ?? [];
+  const picker = $("seat-picker");
+  $("seat-field").hidden = places.length < 2;
+  const labels = places.map(({ no, label }) => {
+    if (!fresh) return label;
+    const occupied = bookingFor(selected, no);
+    return `${label} · ${occupied ? "занято" : "свободно"}`;
+  });
+  const signature = JSON.stringify([selected, labels]);
+  if (picker.dataset.options !== signature) {
+    picker.replaceChildren(...places.map(({ no }, index) => new Option(labels[index], no)));
+    picker.dataset.options = signature;
+  }
+  picker.value = selectedSeat;
   $("selection").hidden = !selected;
   $("placeholder").hidden = Boolean(selected);
   $("table-heading").textContent = `Стол ${selected}`;
-  $("table-seats").textContent = selected ? describeSeats(tableById.get(selected)) : "";
-  $("table-state").textContent = fresh ? booking ? "Забронирован" : "Свободен" : "Статус уточняется";
+  $("table-state").textContent = !fresh ? "Статус уточняется" : booking?.seat_no === 0 && places.length > 1
+    ? "Забронирован весь стол" : booking ? "Забронировано" : "Свободно";
   $("book-form").hidden = Boolean(booking) || !fresh;
   $("reservation").hidden = !booking;
   $("saved-comment").textContent = booking?.comment || "Без комментария";
@@ -122,7 +170,13 @@ function render() {
 
 async function loadBookings() {
   const rows = await api.list();
-  bookings = new Map(rows.filter((row) => tableById.has(row.table_id)).map((row) => [row.table_id, row]));
+  const byTable = new Map();
+  for (const row of rows) {
+    if (!tableById.has(row.table_id)) continue;
+    if (!byTable.has(row.table_id)) byTable.set(row.table_id, new Map());
+    byTable.get(row.table_id).set(row.seat_no ?? 0, row);
+  }
+  bookings = byTable;
   fresh = true;
 }
 
@@ -182,7 +236,7 @@ async function mutate(action) {
     $("notice").textContent = await action();
   } catch (error) {
     $("notice").textContent = error.status === 409
-      ? "Этот стол уже забронировали."
+      ? "Это место уже забронировали."
       : "Операцию не удалось подтвердить. Проверяем состояние стола.";
   }
   try {
@@ -196,7 +250,8 @@ async function mutate(action) {
 }
 
 $("table-picker").addEventListener("change", (event) => selectTable(event.target.value));
-$("comment").addEventListener("input", (event) => drafts.set(selected, event.target.value));
+$("seat-picker").addEventListener("change", (event) => selectTable(selected, false, Number(event.target.value)));
+$("comment").addEventListener("input", (event) => drafts.set(draftKey(selected, selectedSeat), event.target.value));
 $("refresh").addEventListener("click", refresh);
 $("zoom").addEventListener("click", () => {
   const enlarged = $("map").classList.toggle("enlarged");
@@ -206,21 +261,22 @@ $("zoom").addEventListener("click", () => {
 $("book-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const id = selected;
+  const seat = selectedSeat;
   const comment = $("comment").value.trim();
   mutate(async () => {
-    await api.book(id, comment);
-    drafts.delete(id);
-    if (selected === id) $("comment").value = "";
-    return `Стол ${id} забронирован.`;
+    await api.book(id, seat, comment);
+    drafts.delete(draftKey(id, seat));
+    if (selected === id && selectedSeat === seat) $("comment").value = "";
+    return "Место забронировано.";
   });
 });
 $("cancel").addEventListener("click", () => {
   const id = selected;
-  const booking = bookings.get(id);
+  const booking = bookingFor(id, selectedSeat);
   if (!booking) return;
   mutate(async () => await api.cancel(id, booking.id)
-    ? `Бронь стола ${id} отменена.`
-    : `Бронь стола ${id} уже изменилась.`);
+    ? "Бронь отменена."
+    : "Бронь уже изменилась.");
 });
 $("logout").addEventListener("click", () => returnToLogin());
 

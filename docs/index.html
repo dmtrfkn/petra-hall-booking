@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..900&amp;display=swap">
-  <link rel="stylesheet" href="./style.css?v=spacing-2">
-  <script type="module" src="./app.js?v=spacing-2"></script>
+  <link rel="stylesheet" href="./style.css?v=seat-bookings">
+  <script type="module" src="./app.js?v=seat-bookings"></script>
 </head>
 <body>
   <header class="top">
@@ -37,6 +37,7 @@
         <section class="card map-card" aria-label="Схема зала">
           <div class="legend" id="legend">
             <span><i class="free-dot"></i> Свободно <strong id="free-count">—</strong></span>
+            <span><i class="partial-dot"></i> Частично <strong id="partial-count">—</strong></span>
             <span><i class="busy-dot"></i> Забронировано <strong id="booked-count">—</strong></span>
             <button type="button" id="zoom" class="secondary">Увеличить</button>
           </div>
@@ -60,7 +61,10 @@
           <div id="selection" hidden>
             <h2 id="table-heading"></h2>
             <p id="table-state" class="muted"></p>
-            <p id="table-seats" class="muted"></p>
+            <div id="seat-field" hidden>
+              <label for="seat-picker">Место</label>
+              <select id="seat-picker"></select>
+            </div>
             <form id="book-form" hidden>
               <label for="comment">Комментарий <span class="muted">· необязательно</span></label>
               <textarea id="comment" maxlength="500" rows="4" placeholder="Например, гости придут к 19:00"></textarea>

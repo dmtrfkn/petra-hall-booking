@@ -1,4 +1,4 @@
-import { configured, createDemo, live } from "./backend.js";
+import { configured, createDemo, hasLink, live } from "./backend.js";
 
 const tables = [
   ["1", 90, 37, "round"], ["2", 90, 46, "round"],
@@ -76,7 +76,6 @@ async function loadBookings() {
 }
 
 function returnToLogin(message = "") {
-  if (api === live) live.clear();
   api = undefined;
   bookings.clear();
   drafts.clear();
@@ -87,14 +86,12 @@ function returnToLogin(message = "") {
   $("logout").hidden = true;
   $("connection").textContent = "";
   $("auth-message").textContent = message;
-  $("login").reset();
   $("notice").textContent = "";
 }
 
 function loadFailed(error) {
-  if (error.status === 401 || error.status === 403 || error.code === "42501" ||
-      ["refresh_token_not_found", "refresh_token_already_used", "session_not_found"].includes(error.code)) {
-    returnToLogin("Доступ к залу закрыт или сеанс закончился. Войдите снова.");
+  if (error.status === 401 || error.status === 403 || error.code === "42501") {
+    returnToLogin("Эта ссылка больше не даёт доступ к залу. Откройте актуальную рабочую ссылку.");
     return;
   }
   fresh = false;
@@ -120,7 +117,7 @@ async function openWorkspace(backend) {
   api = backend;
   $("auth").hidden = true;
   $("workspace").hidden = false;
-  $("logout").hidden = false;
+  $("logout").hidden = backend === live;
   $("comment").value = "";
   await refresh();
 }
@@ -169,49 +166,15 @@ $("cancel").addEventListener("click", () => {
     ? `Бронь стола ${id} отменена.`
     : `Бронь стола ${id} уже изменилась.`);
 });
-$("logout").addEventListener("click", async () => {
-  if (busy) return;
-  busy = true;
-  render();
-  try {
-    if (api === live) await live.logout();
-  } catch {
-    // Local session is cleared even when the network is unavailable.
-  } finally {
-    returnToLogin();
-    busy = false;
-  }
-});
-$("login").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const submit = form.querySelector("button");
-  if (!configured || submit.disabled) return;
-  submit.disabled = true;
-  $("auth-message").textContent = "";
-  const fields = new FormData(form);
-  try {
-    await live.login(fields.get("email").trim(), fields.get("password"));
-    form.reset();
-    await openWorkspace(live);
-  } catch (error) {
-    live.clear();
-    $("auth-message").textContent = [400, 401, 403].includes(error.status)
-      ? "Проверьте электронную почту и пароль."
-      : "Вход временно недоступен. Повторите попытку.";
-  } finally {
-    submit.disabled = false;
-  }
-});
+$("logout").addEventListener("click", () => returnToLogin());
 
-if (configured) {
-  if (live.restore()) openWorkspace(live);
+const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+if (configured && hasLink) {
+  openWorkspace(live);
 } else {
-  $("login").hidden = true;
-  const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   $("auth-message").textContent = local
     ? "Демо позволяет проверить схему и кнопки. Брони доступны в этой вкладке до выхода."
-    : "Подключение к общему хранилищу ещё не настроено.";
+    : "Откройте рабочую ссылку команды, чтобы перейти к плану зала.";
   $("demo").hidden = !local;
   $("demo").addEventListener("click", () => openWorkspace(createDemo()));
 }
@@ -222,3 +185,4 @@ setInterval(() => {
 document.addEventListener("visibilitychange", () => {
   if (api === live && document.visibilityState === "visible") refresh();
 });
+window.addEventListener("hashchange", () => location.reload());

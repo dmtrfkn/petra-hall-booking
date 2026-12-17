@@ -2,13 +2,12 @@ import { configured, createDemo, hasLink, live } from "./backend.js";
 
 const fourCorners = ["nw", "ne", "sw", "se"];
 const tables = [
-  ["1", 90, 37, "round", fourCorners], ["2", 90, 46, "round", fourCorners],
+  ["1", 90, 39, "round compact", fourCorners], ["2", 90, 49, "round compact", fourCorners],
   ["3", 90, 57, "", ["w"], "e"], ["3.1", 90, 65, "", ["w"], "e"],
   ["4", 90, 73, "", ["w"], "e"], ["4.1", 90, 81, "", ["w"], "e"],
   ["5", 90, 90, "round", [], "curve"],
   ["6", 82, 90], ["6.1", 74, 90], ["7", 66, 90], ["8", 58, 90],
   ["9", 50, 90], ["10", 42, 90], ["10.1", 34, 90],
-  ["11", 55, 74, "round", ["nw", "ne"]],
   ["12", 32.5, 80, "diagonal", ["n", "s"]],
   ["12.1", 25, 79.3, "diagonal", ["n", "s"]],
   ["12.2", 17.5, 78.6, "diagonal", ["n", "s"]],
@@ -123,7 +122,7 @@ function render() {
 
 async function loadBookings() {
   const rows = await api.list();
-  bookings = new Map(rows.map((row) => [row.table_id, row]));
+  bookings = new Map(rows.filter((row) => tableById.has(row.table_id)).map((row) => [row.table_id, row]));
   fresh = true;
 }
 

@@ -113,6 +113,7 @@ textarea { resize: vertical; }
 }
 .table.bar-seat { width: 6%; min-height: 0; height: 3.8%; aspect-ratio: auto; }
 .table.round { border-radius: 50%; }
+.table.diagonal { width: 7%; }
 .table[data-booked="true"] { border-color: #882237; color: #fffaf8; background: #a72440; }
 .map[data-unknown="true"] .table { background: #eadcdb; border-color: #bca9a8; }
 .table[aria-pressed="true"] { outline: 2px solid #91263d; outline-offset: 2px; z-index: 1; }

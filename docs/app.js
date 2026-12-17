@@ -7,7 +7,8 @@ const tables = [
   ["6", 82, 90], ["6.1", 74, 90], ["7", 66, 90], ["8", 58, 90],
   ["9", 50, 90], ["10", 42, 90], ["10.1", 34, 90],
   ["11", 55, 74, "round"],
-  ["12", 25, 87], ["12.1", 18, 86], ["12.2", 11, 85], ["12.3", 4, 84],
+  ["12", 32.5, 82, "diagonal"], ["12.1", 25, 81.3, "diagonal"],
+  ["12.2", 17.5, 80.6, "diagonal"], ["12.3", 10, 80, "diagonal"],
   ...Array.from({ length: 7 }, (_, index) => [String(30 + index), 79, 8 + index * 4.1, "bar-seat"]),
 ];
 
@@ -82,7 +83,7 @@ function render() {
   $("reservation").hidden = !booking;
   $("saved-comment").textContent = booking?.comment || "Без комментария";
   $("connection").textContent = api && api !== live ? "Демонстрационный режим" :
-    fresh ? "Общее хранилище подключено" : "Ожидаем данные";
+    fresh ? "" : "Ожидаем данные";
   for (const id of ["book", "cancel"]) $(id).disabled = busy || !fresh;
   for (const id of ["refresh", "logout"]) $(id).disabled = busy;
 }

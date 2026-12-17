@@ -165,8 +165,6 @@ function render() {
   $("saved-comment").textContent = booking?.comment || "Без комментария";
   $("connection").textContent = api && api !== live ? "Демонстрационный режим" :
     fresh ? "" : "Ожидаем данные";
-  for (const id of ["book", "cancel"]) $(id).disabled = busy || !fresh;
-  for (const id of ["refresh", "logout"]) $(id).disabled = busy;
 }
 
 function updateBookings(rows) {
@@ -217,7 +215,6 @@ async function refresh() {
   if (!api || busy) return;
   backgroundRequest = undefined;
   busy = true;
-  render();
   try {
     updateBookings(await api.list());
     if ($("notice").textContent.startsWith("Не удалось обновить зал.")) $("notice").textContent = "";
@@ -251,6 +248,7 @@ async function openWorkspace(backend) {
   $("workspace").hidden = false;
   $("logout").hidden = backend === live;
   $("comment").value = "";
+  render();
   await refresh();
 }
 
@@ -259,7 +257,6 @@ async function mutate(action) {
   backgroundRequest = undefined;
   busy = true;
   $("notice").textContent = "";
-  render();
   try {
     $("notice").textContent = await action();
   } catch (error) {
@@ -306,7 +303,9 @@ $("cancel").addEventListener("click", () => {
     ? "Бронь отменена."
     : "Бронь уже изменилась.");
 });
-$("logout").addEventListener("click", () => returnToLogin());
+$("logout").addEventListener("click", () => {
+  if (!busy) returnToLogin();
+});
 
 const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
 if (configured && hasLink) {

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Бронирование зала</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..900&amp;display=swap">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">Петра <span>Бронирование зала</span></span></div>
+    <div class="top-actions">
+      <span id="connection" role="status"></span>
+      <button id="logout" class="secondary" hidden>Выйти</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="auth" class="auth card">
+      <h1>Вход для администраторов</h1>
+      <form id="login">
+        <label>Электронная почта <input required name="email" type="email" autocomplete="username"></label>
+        <label>Пароль <input required name="password" type="password" autocomplete="current-password"></label>
+        <button class="primary" type="submit">Войти</button>
+      </form>
+      <p class="muted" id="auth-message" role="status"></p>
+      <button id="demo" class="secondary" hidden>Открыть демо</button>
+    </section>
+
+    <section id="workspace" hidden>
+      <div class="page-heading">
+        <h1>План зала</h1>
+        <button id="refresh" class="secondary">Обновить</button>
+      </div>
+      <div class="layout">
+        <section class="card map-card" aria-label="Схема зала">
+          <div class="legend" id="legend">
+            <span><i class="free-dot"></i> Свободно <strong id="free-count">—</strong></span>
+            <span><i class="busy-dot"></i> Забронировано <strong id="booked-count">—</strong></span>
+          </div>
+          <div class="map-scroll" tabindex="0" aria-label="Прокручиваемая схема">
+            <div class="map" id="map" data-unknown="true">
+              <div class="floor"></div>
+              <div class="floor inner"></div>
+              <div class="fixture bar"></div>
+              <div class="fixture wall"></div>
+              <div class="fixture column"></div>
+              <div class="fixture lounge"></div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="card details" aria-label="Управление бронью">
+          <label for="table-picker">Номер стола</label>
+          <select id="table-picker"><option value="">Выберите стол</option></select>
+          <div id="selection" hidden>
+            <h2 id="table-heading"></h2>
+            <p id="table-state" class="muted"></p>
+            <form id="book-form" hidden>
+              <label for="comment">Комментарий <span class="muted">· необязательно</span></label>
+              <textarea id="comment" maxlength="500" rows="4" placeholder="Например, гости придут к 19:00"></textarea>
+              <button type="submit" class="primary" id="book">Забронировать</button>
+            </form>
+            <div id="reservation" hidden>
+              <h3>Комментарий</h3>
+              <p id="saved-comment"></p>
+              <button id="cancel" class="danger">Отменить бронь</button>
+            </div>
+          </div>
+          <p id="placeholder" class="muted">Выберите стол на схеме или по номеру.</p>
+          <p id="notice" role="status"></p>
+        </aside>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
